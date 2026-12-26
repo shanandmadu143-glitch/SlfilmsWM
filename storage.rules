@@ -1,0 +1,44 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    // 1. Reusable Auth & Ownership Primitives (mirrors firestore.rules)
+    function isSignedIn() {
+      return request.auth != null
+        && (
+          request.auth.token.email_verified == true
+          || request.auth.token.firebase.sign_in_provider == 'google.com'
+        );
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isSafeUpload() {
+      return request.resource != null
+        && request.resource.size > 0
+        && request.resource.size <= 100 * 1024 * 1024
+        && !(request.resource.contentType in [
+          'text/html',
+          'application/xhtml+xml',
+          'application/javascript',
+          'text/javascript',
+          'application/x-msdownload',
+          'application/x-sh'
+        ]);
+    }
+
+    // 2. Per-Account Private 1 GB Storage Folder (strictly owner-only)
+    // Total 1 GB per-account quota is also enforced in the client service.
+    match /users/{userId}/storage/{allPaths=**} {
+      allow read: if isOwner(userId);
+      allow create, update: if isOwner(userId) && isSafeUpload();
+      allow delete: if isOwner(userId);
+    }
+
+    // 3. Global Safety Net (Default Deny everything else)
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -1,0 +1,601 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated user profile and builder preferences isolated to the owner.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID matching the document ID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "User display name from Google Sign-In.",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Verified Google account email address.",
+          "minLength": 3,
+          "maxLength": 200
+        },
+        "photoURL": {
+          "type": "string",
+          "description": "Optional avatar URL from Google Sign-In.",
+          "maxLength": 500
+        },
+        "virtualPhone": {
+          "type": "string",
+          "description": "Assigned 10-digit mobile-style Web Call number (07XXXXXXXX).",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^07[0-9]{8}$"
+        },
+        "preferredLanguage": {
+          "type": "string",
+          "enum": ["en", "si"],
+          "description": "Preferred UI language (English or Sinhala)."
+        },
+        "preferredModel": {
+          "type": "string",
+          "description": "Preferred AI model identifier.",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when profile was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the latest profile update."
+        }
+      },
+      "required": ["uid", "displayName", "email", "preferredLanguage", "preferredModel", "createdAt", "updatedAt"]
+    },
+    "PhoneDirectoryEntry": {
+      "title": "PhoneDirectoryEntry",
+      "description": "Publicly dialable 10-digit virtual number mapping for Google-signed-in Web Call users (contains zero email or private PII).",
+      "type": "object",
+      "properties": {
+        "phoneNumber": {
+          "type": "string",
+          "description": "10-digit mobile-style number matching document ID.",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^07[0-9]{8}$"
+        },
+        "ownerUid": {
+          "type": "string",
+          "description": "Firebase Auth UID owning this 10-digit Web Call number.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Caller display label shown during Web Call ringing.",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when number was registered."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when entry was last updated."
+        }
+      },
+      "required": ["phoneNumber", "ownerUid", "displayName", "createdAt", "updatedAt"]
+    },
+    "WebProject": {
+      "title": "WebProject",
+      "description": "A user-owned AI-generated web application project synced to Firestore.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique project identifier.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the project owner.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "description": "Project title derived from the prompt or summary.",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "latestHtml": {
+          "type": "string",
+          "description": "Latest standalone HTML5 document for the project.",
+          "minLength": 1,
+          "maxLength": 250000
+        },
+        "latestSummary": {
+          "type": "string",
+          "description": "Short bilingual build summary for the latest revision.",
+          "minLength": 1,
+          "maxLength": 600
+        },
+        "latestModel": {
+          "type": "string",
+          "description": "AI model used for the latest revision.",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "promptLanguage": {
+          "type": "string",
+          "enum": ["en", "si", "mixed"],
+          "description": "Detected prompt language."
+        },
+        "revisionCount": {
+          "type": "integer",
+          "description": "Total number of saved revisions in the project."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the project was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the project was last updated."
+        }
+      },
+      "required": [
+        "id",
+        "ownerId",
+        "title",
+        "latestHtml",
+        "latestSummary",
+        "latestModel",
+        "promptLanguage",
+        "revisionCount",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ProjectRevision": {
+      "title": "ProjectRevision",
+      "description": "An individual prompt-and-build revision belonging to a WebProject.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique revision identifier.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "projectId": {
+          "type": "string",
+          "description": "Parent WebProject identifier.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owner.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "prompt": {
+          "type": "string",
+          "description": "User prompt that produced this revision.",
+          "minLength": 1,
+          "maxLength": 4000
+        },
+        "summary": {
+          "type": "string",
+          "description": "Short build summary.",
+          "minLength": 1,
+          "maxLength": 600
+        },
+        "explanation": {
+          "type": "string",
+          "description": "Detailed architectural explanation shown in chat.",
+          "minLength": 1,
+          "maxLength": 4000
+        },
+        "html": {
+          "type": "string",
+          "description": "Standalone HTML5 code produced in this revision.",
+          "minLength": 1,
+          "maxLength": 250000
+        },
+        "model": {
+          "type": "string",
+          "description": "AI model used for this revision.",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "promptLanguage": {
+          "type": "string",
+          "enum": ["en", "si", "mixed"],
+          "description": "Detected prompt language."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the revision was created."
+        }
+      },
+      "required": [
+        "id",
+        "projectId",
+        "ownerId",
+        "prompt",
+        "summary",
+        "explanation",
+        "html",
+        "model",
+        "promptLanguage",
+        "createdAt"
+      ]
+    },
+    "SavedNote": {
+      "title": "SavedNote",
+      "description": "User-saved conversational memory note stored privately under the owner's profile.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique note identifier.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the note owner.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "description": "Short note title for quick browsing and selection.",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "content": {
+          "type": "string",
+          "description": "Full note content remembered across AI chat sessions.",
+          "minLength": 1,
+          "maxLength": 4000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the note was saved."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the note was last updated."
+        }
+      },
+      "required": ["id", "ownerId", "title", "content", "createdAt", "updatedAt"]
+    },
+    "UserReminder": {
+      "title": "UserReminder",
+      "description": "Private daily task or timed reminder created by voice or text and owned strictly by the authenticated user.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique reminder identifier.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the reminder owner.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "description": "Task or reminder title in Sinhala or English.",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "notes": {
+          "type": "string",
+          "description": "Optional extra details for the reminder.",
+          "maxLength": 1000
+        },
+        "dueAtMs": {
+          "type": "integer",
+          "description": "Epoch milliseconds when the reminder alert should fire (0 if unscheduled)."
+        },
+        "repeat": {
+          "type": "string",
+          "enum": ["none", "daily", "weekly"],
+          "description": "Optional recurrence schedule."
+        },
+        "priority": {
+          "type": "string",
+          "enum": ["low", "normal", "high"],
+          "description": "Task priority level."
+        },
+        "completed": {
+          "type": "boolean",
+          "description": "Whether the task is completed."
+        },
+        "notified": {
+          "type": "boolean",
+          "description": "Whether the timed alert has already fired."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the reminder was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the reminder was last updated."
+        }
+      },
+      "required": ["id", "ownerId", "title", "dueAtMs", "repeat", "priority", "completed", "notified", "createdAt", "updatedAt"]
+    },
+    "CallLogEntry": {
+      "title": "CallLogEntry",
+      "description": "Recorded outgoing or incoming 10-digit Web Call log entry owned privately by a user.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique call log identifier.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the call log owner.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "peerPhone": {
+          "type": "string",
+          "description": "10-digit Web Call number of the remote party.",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^07[0-9]{8}$"
+        },
+        "peerName": {
+          "type": "string",
+          "description": "Display name of the remote caller or callee.",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "peerUid": {
+          "type": "string",
+          "description": "Optional Firebase Auth UID of the remote party.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "direction": {
+          "type": "string",
+          "enum": ["outgoing", "incoming"],
+          "description": "Whether the user placed or received the call."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["connected", "missed", "declined", "failed"],
+          "description": "Final outcome of the call session."
+        },
+        "durationSec": {
+          "type": "integer",
+          "description": "Active voice call duration in seconds."
+        },
+        "startedAtMs": {
+          "type": "integer",
+          "description": "Epoch milliseconds when the call started."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the call log entry was stored."
+        }
+      },
+      "required": ["id", "ownerId", "peerPhone", "peerName", "direction", "status", "durationSec", "startedAtMs", "createdAt"]
+    },
+    "FriendContact": {
+      "title": "FriendContact",
+      "description": "Contact saved from Web Call interactions with a friend's 10-digit number.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "10-digit phone number identifier matching document ID.",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^07[0-9]{8}$"
+        },
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the contact list owner.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "phoneNumber": {
+          "type": "string",
+          "description": "Friend's 10-digit Web Call number.",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^07[0-9]{8}$"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Friend's display name.",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "peerUid": {
+          "type": "string",
+          "description": "Optional Firebase Auth UID of the friend.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "callCount": {
+          "type": "integer",
+          "description": "Number of calls exchanged with this contact."
+        },
+        "lastCallAtMs": {
+          "type": "integer",
+          "description": "Epoch milliseconds of the most recent call."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the contact was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the contact was last updated."
+        }
+      },
+      "required": ["id", "ownerId", "phoneNumber", "displayName", "callCount", "lastCallAtMs", "createdAt", "updatedAt"]
+    },
+    "DirectMessage": {
+      "title": "DirectMessage",
+      "description": "Real-time direct message exchanged between two Web Call users.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique message identifier.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "senderUid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the message sender.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "recipientUid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the message recipient.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "senderPhone": {
+          "type": "string",
+          "description": "Sender 10-digit Web Call number.",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^07[0-9]{8}$"
+        },
+        "recipientPhone": {
+          "type": "string",
+          "description": "Recipient 10-digit Web Call number.",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^07[0-9]{8}$"
+        },
+        "senderName": {
+          "type": "string",
+          "description": "Sender display name.",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "recipientName": {
+          "type": "string",
+          "description": "Recipient display name.",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "body": {
+          "type": "string",
+          "description": "Plain text message content.",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "read": {
+          "type": "boolean",
+          "description": "Whether the recipient has read the message."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the message was sent."
+        }
+      },
+      "required": ["id", "senderUid", "recipientUid", "senderPhone", "recipientPhone", "senderName", "recipientName", "body", "read", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user profile and builder settings keyed by Firebase Auth UID."
+    },
+    "/users/{userId}/notes/{noteId}": {
+      "schema": { "$ref": "#/entities/SavedNote" },
+      "description": "Private saved memory notes owned strictly by the authenticated user."
+    },
+    "/users/{userId}/reminders/{reminderId}": {
+      "schema": { "$ref": "#/entities/UserReminder" },
+      "description": "Private voice/text daily tasks and timed reminders owned strictly by the authenticated user."
+    },
+    "/users/{userId}/callLogs/{logId}": {
+      "schema": { "$ref": "#/entities/CallLogEntry" },
+      "description": "Private Web Call history records owned by the authenticated user."
+    },
+    "/users/{userId}/contacts/{contactId}": {
+      "schema": { "$ref": "#/entities/FriendContact" },
+      "description": "Private friend contact list derived from Web Calls owned by the authenticated user."
+    },
+    "/phoneDirectory/{phoneNumber}": {
+      "schema": { "$ref": "#/entities/PhoneDirectoryEntry" },
+      "description": "Non-PII 10-digit Web Call lookup directory keyed by phone number."
+    },
+    "/directMessages/{messageId}": {
+      "schema": { "$ref": "#/entities/DirectMessage" },
+      "description": "Two-party direct messages strictly readable only by senderUid or recipientUid."
+    },
+    "/projects/{projectId}": {
+      "schema": { "$ref": "#/entities/WebProject" },
+      "description": "Cloud-saved web builder projects scoped strictly to ownerId."
+    },
+    "/projects/{projectId}/revisions/{revisionId}": {
+      "schema": { "$ref": "#/entities/ProjectRevision" },
+      "description": "Ordered revision history subcollection under each WebProject."
+    }
+  }
+}

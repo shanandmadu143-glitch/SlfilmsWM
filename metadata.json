@@ -1,0 +1,6 @@
+{
+  "name": "Gemini WebForge AI",
+  "description": "Bilingual Sinhala and English AI Website and Web App Builder with live interactive preview, code editor, and iterative refinement.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

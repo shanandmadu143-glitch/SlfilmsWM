@@ -1,0 +1,12 @@
+services:
+  - type: worker
+    name: wasana-telegram-video-bot
+    env: python
+    rootDir: telegram_bot
+    buildCommand: pip install -r requirements.txt
+    startCommand: python main.py
+    envVars:
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false
+      - key: WASANA_APP_URL
+        value: https://ais-pre-khadtdotjuc2sy2qzpnjxd-757036737251.asia-east1.run.app

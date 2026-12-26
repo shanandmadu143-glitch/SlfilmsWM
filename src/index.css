@@ -1,0 +1,173 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    color-scheme: dark;
+  }
+
+  html,
+  body {
+    font-family: 'Plus Jakarta Sans', 'Noto Sans Sinhala', system-ui, -apple-system, sans-serif;
+    background-color: #000000;
+    color: #f8fafc;
+  }
+
+  .font-sinhala {
+    font-family: 'Noto Sans Sinhala', 'Plus Jakarta Sans', system-ui, sans-serif;
+    line-height: 1.65;
+  }
+
+  .font-code {
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Custom subtle dark scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.14);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.28);
+}
+
+@keyframes wasana-loading-shimmer {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(200%);
+  }
+}
+
+@keyframes wasana-indeterminate-bar {
+  0% {
+    transform: translateX(-75%);
+  }
+  50% {
+    transform: translateX(65%);
+  }
+  100% {
+    transform: translateX(185%);
+  }
+}
+
+@keyframes wasana-caret-blink {
+  0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+
+.wasana-loading-shimmer {
+  animation: wasana-loading-shimmer 1.15s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.wasana-indeterminate-bar {
+  animation: wasana-indeterminate-bar 1.35s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.wasana-typing-caret {
+  display: inline-block;
+  width: 2px;
+  height: 1.05em;
+  margin-left: 3px;
+  vertical-align: -0.15em;
+  border-radius: 9999px;
+  background-color: #7aa2ff;
+  box-shadow: 0 0 8px rgba(122, 162, 255, 0.75);
+  animation: wasana-caret-blink 0.85s steps(1, end) infinite;
+}
+
+@keyframes wasana-orb-breathe {
+  0%,
+  100% {
+    transform: scale(0.96);
+    opacity: 0.72;
+  }
+  50% {
+    transform: scale(1.06);
+    opacity: 1;
+  }
+}
+
+@keyframes wasana-orb-spin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes wasana-orb-ripple {
+  0% {
+    transform: scale(0.88);
+    opacity: 0.65;
+  }
+  100% {
+    transform: scale(1.65);
+    opacity: 0;
+  }
+}
+
+@keyframes wasana-wave-bar {
+  0%,
+  100% {
+    transform: scaleY(0.32);
+    opacity: 0.62;
+  }
+  50% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+
+.wasana-orb-breathe {
+  animation: wasana-orb-breathe 2.6s ease-in-out infinite;
+}
+
+.wasana-orb-spin {
+  animation: wasana-orb-spin 5.5s linear infinite;
+}
+
+.wasana-orb-ripple {
+  animation: wasana-orb-ripple 1.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.wasana-orb-ripple-delayed {
+  animation: wasana-orb-ripple 1.8s cubic-bezier(0.22, 1, 0.36, 1) 0.9s infinite;
+}
+
+.wasana-wave-bar {
+  animation: wasana-wave-bar 0.88s ease-in-out infinite;
+  transform-origin: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
